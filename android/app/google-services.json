@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "765259842827",
+    "firebase_url": "https://uber-a6ac3-default-rtdb.firebaseio.com",
+    "project_id": "uber-a6ac3",
+    "storage_bucket": "uber-a6ac3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:765259842827:android:1f7f9d0bf76b901b7d8e0e",
+        "android_client_info": {
+          "package_name": "com.example.uber"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhZk7XbTGlWeq8s3Cmnw5MLGr5iJetyrI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
