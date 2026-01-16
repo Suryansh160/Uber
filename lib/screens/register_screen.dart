@@ -2,6 +2,9 @@ import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
+import '/screens/main_page.dart';
+import '/global/global.dart';
+import 'package:firebase_database/firebase_database.dart';
 
 class registerScreen extends StatefulWidget {
   const registerScreen({super.key});
@@ -20,6 +23,69 @@ class _registerScreenState extends State<registerScreen> {
 
   bool _passwordVisible = false;
   bool _confirmPasswordVisible = false;
+
+  final _formKey = GlobalKey<FormState>();
+
+  void _submitRegistration() async {
+    if (_formKey.currentState!.validate()) {
+      // All validations passed, proceed with registration logic
+      String name = nameTextEditingController.text.trim();
+      String email = emailTextEditingController.text.trim();
+      String phone = phoneTextEditingController.text.trim();
+      String address = addressTextEditingController.text.trim();
+      String password = passwordTextEditingController.text.trim();
+
+      auth
+          .createUserWithEmailAndPassword(email: email, password: password)
+          .then((auth) async {
+        currentUser = auth.user;
+
+        if (currentUser != null) {
+          Map<String, dynamic> userMap = {
+            "id": currentUser!.uid,
+            "name": name,
+            "email": email,
+            "phone": phone,
+            "address": address,
+          };
+
+          DatabaseReference userRef =
+              FirebaseDatabase.instance.ref().child("users");
+
+          try {
+            await userRef.child(currentUser!.uid).set(userMap);
+            print("DB WRITE SUCCESS");
+          } catch (e) {
+            print("DB WRITE FAILED: $e");
+          }
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Registration Successful"),
+            duration: Duration(seconds: 2),
+          ),
+        );
+
+        Navigator.push(
+            context, MaterialPageRoute(builder: (c) => const mainScreen()));
+      }).catchError((error) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error: " + error.toString()),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Fix errors to continue"),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +119,7 @@ class _registerScreenState extends State<registerScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Form(
+                        key: _formKey,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -118,11 +185,11 @@ class _registerScreenState extends State<registerScreen> {
                               autovalidateMode:
                                   AutovalidateMode.onUserInteraction,
                               validator: (value) {
-                                if (EmailValidator.validate(value!)) {
-                                  return null;
-                                } else {
+                                if (value == null ||
+                                    !EmailValidator.validate(value)) {
                                   return 'Please enter a valid email address';
                                 }
+                                return null;
                               },
                             ),
                             SizedBox(height: 20),
@@ -319,22 +386,42 @@ class _registerScreenState extends State<registerScreen> {
                                 ),
                                 onPressed: () {
                                   // Registration logic to be implemented
+                                  _submitRegistration();
                                 },
                                 child: Text('Register'),
                               ),
                             ),
                             SizedBox(height: 10),
-                            GestureDetector(
-                              onTap: () {},
-                              child: Text(
-                                'Forgot Password?',
-                                style: TextStyle(
-                                  color: darkTheme
-                                      ? Colors.amber.shade400
-                                      : Colors.blue,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                GestureDetector(
+                                  onTap: () {},
+                                  child: Text(
+                                    'Forgot Password?',
+                                    style: TextStyle(
+                                      color: darkTheme
+                                          ? Colors.amber.shade400
+                                          : Colors.blue,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.pop(context);
+                                  },
+                                  child: Text(
+                                    'Login here',
+                                    style: TextStyle(
+                                      color: darkTheme
+                                          ? Colors.amber.shade400
+                                          : Colors.blue,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
                           ],
                         ),
                       ),
