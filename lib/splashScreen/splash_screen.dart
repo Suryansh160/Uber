@@ -20,10 +20,10 @@ class _SplashScreenState extends State<SplashScreen> {
             ? AssistantMethods.readCurrentOnlineUserInfo()
             : null;
         Navigator.pushReplacement(
-            context, MaterialPageRoute(builder: (c) => const LoginScreen()));
+            context, MaterialPageRoute(builder: (c) => const mainScreen()));
       } else {
         Navigator.pushReplacement(
-            context, MaterialPageRoute(builder: (c) => const LoginScreen()));
+            context, MaterialPageRoute(builder: (c) => const mainScreen()));
       }
     });
   }
